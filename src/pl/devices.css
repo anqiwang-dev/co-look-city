@@ -23,6 +23,16 @@
   gap: 18px;
   padding: 12px 24px 14px;
 }
+/* 1100px and wider: the laptop on the left, the guide and the story down its right */
+.pl-stage--mac.pl-stage--side {
+  flex-direction: row;
+  gap: 36px;
+  padding: 24px;
+}
+.pl-stage__cap--desk {
+  flex: none;
+  max-width: none;
+}
 .pl-stage__slot {
   position: relative;
   flex: none;

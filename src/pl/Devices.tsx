@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FRAME_NAMES, hrefFor, routeOf } from '../lib/hrefFor';
+import { useMediaQuery } from '../lib/useMediaQuery';
 import { Chevron } from './glyphs';
 import { Tour } from './Tour';
 import './pl.css';
@@ -137,9 +138,16 @@ const BASE_H = 22;
 const MDW = BASE_W;
 const MDH = LID_H + BASE_H;
 
+/* dec 17, anqi: the guide beside the laptop, not under it. on a window 1100px or wider the
+   laptop sits left and the guide and the story run down its right, as beside the phone; on
+   a narrower one they stay in a bar underneath. */
+const SIDE_W = 300;
+const SIDE_GAP = 36;
+
 export function MacStage({ start }: { start: string }) {
   usePlateFollow();
-  const s = useFit(MDW, MDH + 124, { x: 48, y: 24 });
+  const side = useMediaQuery('(min-width: 1100px)');
+  const s = useFit(MDW, side ? MDH : MDH + 124, side ? { x: 48 + SIDE_GAP + SIDE_W, y: 48 } : { x: 48, y: 24 });
   const [src] = useState(() => hrefFor(start));
   const frame = useRef<HTMLIFrameElement>(null);
   const [addr, setAddr] = useState(start);
@@ -159,7 +167,7 @@ export function MacStage({ start }: { start: string }) {
   const day = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][when.getDay()];
   const mon = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'][when.getMonth()];
   return (
-    <div className="pl pl-stage pl-stage--mac">
+    <div className={`pl pl-stage pl-stage--mac${side ? ' pl-stage--side' : ''}`}>
       <div className="pl-stage__slot" style={{ width: MDW * s, height: MDH * s }}>
         <div className="pl-mac" style={{ width: MDW, height: MDH, transform: `scale(${s})` }}>
           <div className="pl-mac__lid" style={{ width: LID_W, height: LID_H, left: (MDW - LID_W) / 2, padding: `${M_TOP + M_EDGE}px ${M_SIDE + M_EDGE}px ${M_CHIN + M_EDGE}px` }}>
@@ -200,6 +208,24 @@ export function MacStage({ start }: { start: string }) {
           </div>
         </div>
       </div>
+      {side ? (
+        <div className="pl-stage__cap pl-stage__cap--tour pl-stage__cap--desk" style={{ width: SIDE_W }}>
+          <p className="pl-h2">co-look for the city</p>
+          <p className="pl-cap">the planner’s desk · a guide for each screen, or the whole story as a demo</p>
+          <Tour device="mac" frame={frame} start={start} layout="column" />
+          <p className="pl-stage__links">
+            <button type="button" className="pl-link" onClick={() => go('/m/rides')}>
+              the rider’s app <Chevron />
+            </button>
+            <button type="button" className="pl-link pl-link--quiet" onClick={() => go(addr, true)}>
+              without the frame
+            </button>
+            <button type="button" className="pl-link pl-link--quiet" onClick={() => go('/')}>
+              the cover
+            </button>
+          </p>
+        </div>
+      ) : (
       <div className="pl-stage__cap pl-stage__cap--row">
         <p className="pl-h2">co-look for the city</p>
         <Tour device="mac" frame={frame} start={start} layout="row" />
@@ -214,6 +240,7 @@ export function MacStage({ start }: { start: string }) {
           the cover
         </button>
       </div>
+      )}
     </div>
   );
 }
